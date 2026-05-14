@@ -7,6 +7,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import com.turkcell.spring_cqrs.core.exception.AuthorizationException;
 import com.turkcell.spring_cqrs.core.mediator.cqrs.QueryHandler;
 import com.turkcell.spring_cqrs.core.security.context.UserContext;
 import com.turkcell.spring_cqrs.domain.Category;
@@ -33,7 +34,7 @@ public class GetAllCategoriesQueryHandler implements QueryHandler<GetAllCategori
         System.out.println("AAAAAAAAAAAAAAA  "+ deneme +" "+ deneme2);
 
         if (!userContext.hasRole("USER") && !userContext.hasRole("ADMIN")) {
-            throw new RuntimeException("Bu işlemi yapmaya yetkiniz yok!");
+            throw new AuthorizationException("Bu işlemi yapmaya yetkiniz yok!");
         }
 
         // Hibernate sana sağladığı bir özellik.
