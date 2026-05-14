@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import com.turkcell.spring_cqrs.application.features.category.mapper.CategoryMapper;
 import com.turkcell.spring_cqrs.application.features.category.rule.CategoryBusinessRules;
 import com.turkcell.spring_cqrs.core.mediator.cqrs.CommandHandler;
+import com.turkcell.spring_cqrs.core.security.context.UserContext;
 import com.turkcell.spring_cqrs.domain.Category;
 import com.turkcell.spring_cqrs.persistence.repository.CategoryRepository;
 
@@ -16,18 +17,24 @@ public class CreateCategoryCommandHandler implements CommandHandler<CreateCatego
     private final CategoryRepository categoryRepository;
     private final CategoryBusinessRules categoryBusinessRules;
     private final CategoryMapper categoryMapper;
+    private final UserContext userContext;
     public CreateCategoryCommandHandler(CategoryRepository categoryRepository, 
         CategoryBusinessRules categoryBusinessRules,
-        CategoryMapper categoryMapper) {
+        CategoryMapper categoryMapper, UserContext userContext) {
         this.categoryRepository = categoryRepository;
         this.categoryBusinessRules = categoryBusinessRules;
         this.categoryMapper = categoryMapper;
+        this.userContext = userContext;
     }
 
 
 
     @Override
     public CreatedCategoryResponse handle(CreateCategoryCommand command) {
+
+        if (!userContext.hasRole("ADMIN")) {
+            throw new RuntimeException("Bu işlemi yapmaya yetkiniz yok!");
+        }
         
          categoryBusinessRules.categoryWithSameNameMustNotExist(command.name());
 

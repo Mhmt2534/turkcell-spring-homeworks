@@ -31,6 +31,11 @@ public class UserContext {
     public List<String> getRoles() {
         return roles;
     }
+
+    public boolean hasRole(String roleName) {
+        return roles.contains(roleName);
+    } 
+
     public boolean isAuthenticated() {
         return isAuthenticated;
     }
